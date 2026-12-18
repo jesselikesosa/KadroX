@@ -651,7 +651,7 @@ async function sampleGame(){
  await proceed()
 }
 function handleInput(value=''){
- return '<label>Kullanıcı adı<div class="handleBox"><span aria-hidden="true">@</span><input name="username" id="handleName" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="21" placeholder="utku" value="'+esc(value)+'"></div></label><div id="handleNote" aria-live="polite"></div>'
+ return '<label>Kullanıcı adı<div class="handleBox"><span aria-hidden="true">@</span><input name="username" id="handleName" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="21" value="'+esc(value)+'"></div></label><div id="handleNote" aria-live="polite"></div>'
 }
 async function showTaken(e){
  const area=$('handleNote'),field=$('handleName')
