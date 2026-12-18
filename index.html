@@ -584,8 +584,9 @@ modal('Kadroyu paylaş','<img id="shot" alt="Kadro önizlemesi"><div class="row 
 $('shot').src=pic.toDataURL();$('png').onclick=()=>download(pic,'kadro.png');if(ok)$('send').onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')download(pic,'kadro.png')}}}
 let token=false,busy=false,reading=false,account=null,room=''
 let preview=false
-const sessionKey='mg-cloud-v1'
-let session=localStorage.getItem(sessionKey)||''
+// Keep credentials only in this open document.
+let session=''
+try{localStorage.removeItem('mg-cloud-v1')}catch{}
 const matchHash=()=>/^#[a-f0-9]{32}$/.test(location.hash)?location.hash.slice(1):''
 const banner=msg=>document.querySelector('body>.demo').textContent=msg
 async function api(q){
@@ -599,13 +600,13 @@ async function api(q){
  }catch{throw Error('Sunucuya bağlanılamadı. Tekrar dene.')}
  if(active!==session)throw Error('Oturum değişti.')
  if(res.status===401||q.action==='logout'){
- if(localStorage.getItem(sessionKey)===session)localStorage.removeItem(sessionKey)
+
  session=''
  if(res.status===401){token=false;account=null;state={};auth(true);throw Error('Tekrar giriş yap.')}
  }
  if(!res.ok||result.error)throw Object.assign(Error(result.error||'Sunucuya ulaşılamadı.'),{taken:result.taken,options:result.options})
  if(result.session){
- session=result.session;delete result.session;localStorage.setItem(sessionKey,session)
+ session=result.session;delete result.session
  }
  if(session)banner('Maç Günü · Çevrimiçi')
  return result
@@ -684,7 +685,7 @@ function auth(login=false,migrate=false,local=false){
  '<button id="toggleAuth" class="plain wide actions">'+(migrate?'Girişe dön':login?'Kayıt ol':'Giriş yap')+'</button>'+
  (login&&!local?'<button type="button" class="plain wide actions" onclick="forgot()">Şifremi unuttum</button>':'')+
  (login&&!local&&!room?'<button id="legacyLogin" class="plain wide actions">Eski yerel profilimi aç</button><button id="moveOld" class="plain wide actions">Eski giriş kodum var</button>':'')+
- '<small>'+(preview?'Yalnızca bu tarayıcıdaki eski veriler açılır.':'Girişten sonra Profilim → Şifre kurtarma bölümünden dosyanı oluştur.')+'</small>')
+ '<small>'+(preview?'Yalnızca bu tarayıcıdaki eski veriler açılır.':'Bu sayfayı yenilediğinde veya yeniden açtığında tekrar giriş yapman gerekir.')+'</small>')
  $('toggleAuth').onclick=()=>auth(migrate||!login)
  if($('legacyLogin'))$('legacyLogin').onclick=()=>auth(true,false,true)
  if($('moveOld'))$('moveOld').onclick=()=>auth(false,true)
@@ -909,14 +910,11 @@ function cardActions(i){
  const p=player(i),self=state.me===i
  return '<div class="row actions">'+(self?'<button onclick="editPlayer('+i+')">Profili düzenle</button>':ids().includes(state.me)?'<button class="green" onclick="review('+i+')">'+(p.mine?'Oyumu değiştir':'Oy ver')+'</button>':'')+'<button onclick="download($(\'card\'),\'kart.png\')">Kartı indir</button></div>'
 } 
-async function boot(){
- welcome()
- if(session){
- room=matchHash()
- landing('<p>Profilin açılıyor…</p>')
- try{account=await api({action:'me'});token=true;await proceed()}catch{welcome()}
- }
+function boot(){
+ if(matchHash())auth(true)
+ else welcome()
 }
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 boot()
 setInterval(()=>{if(!document.hidden&&!mode&&state.ps&&!preview)sync()},7000)
 </script></html>
