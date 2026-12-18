@@ -682,8 +682,9 @@ function auth(login=false,migrate=false,local=false){
  handleInput()+'<label>Şifre<div class="handleBox"><input id="pass" name="password" type="password" required minlength="8" maxlength="128" placeholder="En az 8 karakter" autocomplete="'+(login?'current-password':'new-password')+'"><button class="plain" id="showPass" type="button">Göster</button></div></label>'+
  '<button id="authSubmit" class="wide green actions">'+(migrate?'Profili taşı':room?'Maça katıl':title)+'</button></form>'+
  '<button id="toggleAuth" class="plain wide actions">'+(migrate?'Girişe dön':login?'Kayıt ol':'Giriş yap')+'</button>'+
+ (login&&!local?'<button type="button" class="plain wide actions" onclick="forgot()">Şifremi unuttum</button>':'')+
  (login&&!local&&!room?'<button id="legacyLogin" class="plain wide actions">Eski yerel profilimi aç</button><button id="moveOld" class="plain wide actions">Eski giriş kodum var</button>':'')+
- '<small>'+(preview?'Yalnızca bu tarayıcıdaki eski veriler açılır.':'Şifreni güvenli bir yerde sakla. Şifre sıfırlama henüz yok.')+'</small>')
+ '<small>'+(preview?'Yalnızca bu tarayıcıdaki eski veriler açılır.':'Girişten sonra Profilim → Şifre kurtarma bölümünden dosyanı oluştur.')+'</small>')
  $('toggleAuth').onclick=()=>auth(migrate||!login)
  if($('legacyLogin'))$('legacyLogin').onclick=()=>auth(true,false,true)
  if($('moveOld'))$('moveOld').onclick=()=>auth(false,true)
@@ -775,11 +776,58 @@ function development(){
  plot()
 }
 
+function recoveryFile(){
+ if(preview||!account)return
+ modal('Şifre kurtarma','<p>Şifreni unutursan bu tek kullanımlık dosyayla yenileyebilirsin. Dosyayı kimseyle paylaşma. Yeni dosya oluşturduğunda eskisi geçersiz olur.</p><form id="issue">'+input('confirmPw','Mevcut şifre','','password','autocomplete="current-password" maxlength="128"')+'<button class="green wide actions">Kurtarma dosyası oluştur</button></form><p role="alert" id="issueError"></p>')
+ $('issue').onsubmit=async e=>{
+ e.preventDefault()
+ const form=e.target,btn=form.querySelector('button')
+ if(btn.disabled)return
+ btn.disabled=true
+ try{
+ const res=await api({action:'recoveryFile',password:$('confirmPw').value})
+ if(!form.isConnected)return
+ modal('Dosyan hazır','<p>Dosyanı güvenli bir yere kaydet. Yalnızca şifreni unutursan gerekir.</p><a download="MacGunu-Kurtarma.txt" id="saveKey" class="green wide actions" style="display:block;padding:15px;text-align:center;border-radius:12px;font-weight:bold;text-decoration:none">Dosyayı indir</a><details class="actions"><summary>İndiremiyorsan kodu göster</summary><input readonly id="keyText"></details><button class="plain wide actions" onclick="group()">Profile dön</button>')
+ $('saveKey').href='data:text/plain;charset=utf-8,'+encodeURIComponent(res.code)
+ $('keyText').value=res.code
+ box.addEventListener('close',()=>{if($('keyText'))box.replaceChildren()},{once:true})
+ }catch(err){if(form.isConnected)$('issueError').textContent=err.message}
+ finally{btn.disabled=false}
+ }
+}
+function forgot(){
+ landing('<button class="plain" onclick="auth(true)">← Girişe dön</button><h1>Şifremi unuttum</h1><p>Profilim bölümünde oluşturduğun dosyayı seç veya içindeki kodu gir. Şifre yenilenince tüm oturumlar kapanır.</p><form id="resetForm">'+handleInput()+'<label>Kurtarma dosyası<input id="resetFile" type="file" accept=".txt,text/plain"></label>'+input('resetCode','Kurtarma kodu','','password','autocomplete="off" maxlength="64" placeholder="Dosya seçince otomatik dolar"')+input('resetPw','Yeni şifre','','password','minlength="8" maxlength="128" autocomplete="new-password" placeholder="En az 8 karakter"')+'<button class="green wide actions">Şifremi yenile</button></form><p>Dosyan yoksa açık oturumundaki Profilim bölümünü kontrol et. Dosyayı oluşturmak için mevcut şifren gerekir.</p>')
+ $('resetFile').onchange=async e=>{
+ const f=e.target.files[0],field=$('resetCode'),warn=$('warn')
+ field.value='';warn.textContent=''
+ if(!f)return
+ try{
+ if(f.size>128)throw Error()
+ const code=(await f.text()).trim()
+ if(!/^[a-f0-9]{4}(-[a-f0-9]{4}){7}$/i.test(code))throw Error()
+ field.value=code
+ }catch{warn.textContent='Maç Günü kurtarma dosyanı seç.'}
+ }
+ $('resetForm').onsubmit=async e=>{
+ e.preventDefault()
+ const form=e.target,btn=form.querySelector('button')
+ if(btn.disabled)return
+ btn.disabled=true
+ try{
+ const username=val('handleName')
+ await api({action:'resetPassword',username,password:$('resetPw').value,code:val('resetCode')})
+ auth(true);$('handleName').value=username
+ $('warn').textContent='Şifren yenilendi. Giriş yaptıktan sonra yeni bir kurtarma dosyası oluştur.'
+ }catch(err){if(form.isConnected)$('warn').textContent=err.message}
+ finally{btn.disabled=false}
+ }
+}
+
 async function group(){
  try{account=await api({action:'me'})}catch(e){if(account)alert(e.message);return}
  const a=account
  modal('Profilim','<div class="identity">'+portrait()+'<h2>'+esc(a.name)+'</h2><small>@'+esc(a.username)+'</small></div>'+profileStats(a)+
- '<button class="green wide actions" onclick="development()">Kariyer gelişimi</button><button class="wide actions" onclick="editPlayer()">Profili düzenle</button>'+'<button class="wide actions" onclick="home()">Maçlarım</button><button class="plain wide actions" onclick="logout()">Çıkış yap</button>')
+ '<button class="green wide actions" onclick="development()">Kariyer gelişimi</button><button class="wide actions" onclick="editPlayer()">Profili düzenle</button>'+(preview?'':'<button class="wide actions" onclick="recoveryFile()">Şifre kurtarma</button>')+'<button class="wide actions" onclick="home()">Maçlarım</button><button class="plain wide actions" onclick="logout()">Çıkış yap</button>')
 }
 async function saveProfile(name,pic,username){
  const btn=$('submit');if(btn.disabled)return;btn.disabled=true
@@ -822,7 +870,7 @@ function save(){
 function invites(){
  if(!state.admin)return
  const bases=[location.origin+location.pathname]
- const links=bases.map(b=>b+'?v=14#'+room)
+ const links=bases.map(b=>b+'?v=15#'+room)
  modal('Oyuncu davet et',preview?'<p>Önizlemede gerçek bağlantı üretilmez. Uygulamada bu bölümden maç bağlantını kopyalayabilir veya paylaşabilirsin.</p><button class="wide green actions" id="simulate">Örnek oyuncuları ekle</button>':!links.length?'<p>Yerel ağ adresi bulunamadı. Bilgisayarın ağ bağlantısını kontrol et.</p>':(location.protocol==='https:'?'<p>Bağlantıyı yalnızca maça katılacak oyuncularla paylaş.</p>':'<p>Grubunla aynı özel ağa bağlıyken maç bağlantısını gönder.</p>')+(links.length>1?'<label>Ağ adresi<select id="base">'+bases.map((u,i)=>'<option value="'+i+'">'+esc(u)+'</option>').join('')+'</select></label>':'')+'<label>Davet bağlantısı<input id="link" readonly></label><div class="row actions"><button id="copy" class="green">Kopyala</button><button id="native">Paylaş</button></div><p id="feedback"></p>')
  if(preview){$('simulate').onclick=()=>{box.close();simulatePlayers()};return}
  if(!links.length)return
