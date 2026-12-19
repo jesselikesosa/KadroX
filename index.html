@@ -1,5 +1,5 @@
 <!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KadroX | Halı saha kadrosu ve oyuncu kartları</title>
-<meta name="description" content="Halı saha kadronu oluştur, oyuncu kartlarını incele ve maçın yıldızını seç. KadroX web önizlemesini örnek maçla dene.">
+<meta name="description" content="Halı saha kadronu oluştur, oyuncu kartlarını incele ve maçın yıldızını seç.">
 <link rel="canonical" href="https://jesselikesosa.github.io/mac-gunu/">
 <meta name="theme-color" content="#0d151c">
 <style>
@@ -80,7 +80,6 @@ body.introPage #entry{background:none;border:none;padding:0;box-shadow:none}
 #welcome .welcomeActions{padding:0 6% max(22px,env(safe-area-inset-bottom));background:#0d151c}
 #welcome button{height:52px;font-size:16px;border-radius:14px;width:100%;margin:10px 0 0}
 #welcome .outline{border-color:#40505c;background:#18232d}
-#welcome .quick{color:var(--lime);height:44px;font-size:14px}
 #welcome .fine{font:13px/1.45 Arial;color:#a8b7c3;text-align:center;margin:8px 0 0}
 #welcome .ticket{color:#d8edff;font-size:14px;text-align:center;margin:0 0 16px}
 #entry .joinDemo{border:1px solid #415344;color:var(--lime);background:#18271f}
@@ -119,8 +118,8 @@ body.introPage #entry{background:none;border:none;padding:0;box-shadow:none}
  #welcome .art{grid-area:2/2/5/3;align-self:center;justify-self:center;width:116%;max-height:none;margin:0;mask-image:linear-gradient(90deg,transparent,#000 22%,#000 82%,transparent);pointer-events:none}
  body.introPage{overflow-x:hidden}
  #welcome .welcomeActions{grid-area:4/1;display:grid;grid-template-columns:1fr 1fr;column-gap:12px;z-index:1;background:transparent;padding:0 0 clamp(54px,10vh,122px);max-width:430px}
- #welcome .quick,#welcome .ticket,#welcome .fine{grid-column:1/-1;text-align:left;justify-content:flex-start;padding:0}
- #welcome .fine{margin:0;font-size:12px}
+ #welcome .ticket,#welcome .fine{grid-column:1/-1;text-align:left;justify-content:flex-start;padding:0}
+ #welcome .fine{margin:14px 0 0;font-size:12px}
  .features{grid-area:5/1/6/3;display:grid;grid-template-columns:repeat(3,1fr);padding:32px 0 42px;border-top:1px solid #2a3841}
  .features div{padding-left:12%;border-left:1px solid #2a3841}.features div:first-child{padding:0;border:0}
  .features b{font-size:20px;letter-spacing:-.6px}.features span{display:block;color:#a3b7c3;font-size:14px;margin-top:7px}
@@ -600,7 +599,7 @@ modal('Kadro ayarları','<form id="setup">'+input('name','Maç adı',state.title
 $('count').value=state.n
 function update(){for(let t of [0,1])$('fo'+t).innerHTML=forms[val('count')].map(f=>'<option '+(state.f[t]===f?'selected':'')+'>'+f+'</option>').join('')}
 update();$('count').onchange=update;$('setup').onsubmit=e=>{e.preventDefault();if(!['tm0','tm1','name','loc'].every(val))return alert('İsimleri ve sahayı doldur.');Object.assign(state,{title:val('name'),place:val('loc'),date:val('day'),time:val('hour'),teams:[val('tm0'),val('tm1')],n:+val('count'),f:[val('fo0'),val('fo1')]});if(!ids().includes(state.star))state.star=-1;save()}}
-const rolesX={KL:'Kaleci',DF:'Defans',OS:'Orta saha',ST:'Santrfor'}
+const rolesX={KL:'Kaleci',DF:'Defans',OS:'Orta saha',ST:'Santrafor'}
 function positionTag(p){
  const v=p.preferred_position
  return Object.hasOwn(rolesX,v)?'<span class="posTag" title="'+rolesX[v]+'">'+v+'</span>':''
@@ -703,8 +702,7 @@ function welcome(){
  ${room?'<div class="ticket">Bir maça davet edildin</div>':''}
  <button class="green" onclick="auth(false)">Kayıt ol <span aria-hidden="true">→</span></button>
  <button class="outline" onclick="auth(true)">Giriş yap</button>
- <button class="plain quick" onclick="sampleGame()">Örnek maçı dene <span aria-hidden="true">↗</span></button>
- <p class="fine">Profilinle her cihazdan giriş yapabilirsin. Örnek maçlar kaydedilmez.</p></div><div class="features"><div><b>5×5 – 11×11</b><span>Maç formatları</span></div><div><b>Oyuncu kartları</b><span>Takım arkadaşlarının puanları</span></div><div><b>MVP oylaması</b><span>Her maçın yıldızı</span></div></div></section>`)
+ <p class="fine">Profilinle her cihazdan giriş yapabilirsin.</p></div><div class="features"><div><b>5×5 – 11×11</b><span>Maç formatları</span></div><div><b>Oyuncu kartları</b><span>Takım arkadaşlarının puanları</span></div><div><b>MVP oylaması</b><span>Her maçın yıldızı</span></div></div></section>`)
  document.body.classList.add('introPage')
 }
 async function sampleGame(){
