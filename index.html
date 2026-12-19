@@ -680,8 +680,8 @@ function auth(login=false,migrate=false,local=false){
  (room?'<p>Maç daveti</p>':'')+
  '<p>'+(migrate?'Eski kodunu bir kez gir. Maçların ve profilin yeni kullanıcı adına aktarılacak.':login?'Kullanıcı adın ve şifrenle devam et.':'Sahadaki adını ve sana özel kullanıcı adını belirle.')+'</p>'+
  '<form id="auth">'+(migrate?input('restoreCode','Eski kişisel kod','','password','maxlength="64" autocomplete="off"'):login?'':input('nick','Sahadaki adın','','text','maxlength="15" autocomplete="nickname"'))+
- handleInput()+'<label>Şifre<div class="handleBox"><input id="pass" name="password" type="password" required minlength="8" maxlength="128" placeholder="En az 8 karakter" autocomplete="'+(login?'current-password':'new-password')+'"><button class="plain" id="showPass" type="button">Göster</button></div></label>'+
- '<button id="authSubmit" class="wide green actions">'+(migrate?'Profili taşı':room?'Maça katıl':title)+'</button></form>'+
+ handleInput()+(!login&&!preview?mailInput():'')+'<label>Şifre<div class="handleBox"><input id="pass" name="password" type="password" required minlength="8" maxlength="128" placeholder="En az 8 karakter" autocomplete="'+(login?'current-password':'new-password')+'"><button class="plain" id="showPass" type="button">Göster</button></div></label>'+
+ '<div id="regStep"></div><button id="authSubmit" class="wide green actions">'+(migrate?'Profili taşı':!login&&!preview?'Doğrulama kodu gönder':room?'Maça katıl':title)+'</button></form>'+
  '<button id="toggleAuth" class="plain wide actions">'+(migrate?'Girişe dön':login?'Kayıt ol':'Giriş yap')+'</button>'+
  (login&&!local?'<button type="button" class="plain wide actions" onclick="forgot()">Şifremi unuttum</button>':'')+
  (login&&!local&&!room?'<button id="legacyLogin" class="plain wide actions">Eski yerel profilimi aç</button><button id="moveOld" class="plain wide actions">Eski giriş kodum var</button>':'')+
@@ -696,9 +696,22 @@ function auth(login=false,migrate=false,local=false){
  const form=e.target,submit=$('authSubmit');submit.disabled=true
  $('warn').textContent='';$('handleNote').replaceChildren()
  try{
- account=await api({action:migrate?'migrate':login?'restore':'register',name:!migrate&&!login?val('nick'):'',username:val('handleName'),password:$('pass').value,code:migrate?val('restoreCode'):''})
+ const signup=!login&&!preview
+ if(signup&&!$('mailOtp')){
+ await api({action:'mailCode',purpose:'register',username:val('handleName'),email:val('mailAddr')})
+ if(!form.isConnected)return
+ $('regStep').innerHTML=otpInput()+'<button class="plain actions" type="button" id="again">Bilgileri değiştir veya yeni kod iste</button>'
+ $('mailMsg').textContent='E-postana gelen kodu 10 dakika içinde gir.'
+ $('mailAddr').readOnly=$('handleName').readOnly=true
+ $('again').onclick=()=>{ $('regStep').replaceChildren();$('mailAddr').readOnly=$('handleName').readOnly=false;submit.textContent='Doğrulama kodu gönder' }
+ submit.textContent='Doğrula ve kaydol'
+ $('mailOtp').focus()
+ return
+ }
+ account=await api({...(signup?{email:val('mailAddr'),otp:val('mailOtp')}:{}),action:migrate?'migrate':login?'restore':'register',name:!migrate&&!login?val('nick'):'',username:val('handleName'),password:$('pass').value,code:migrate?val('restoreCode'):''})
  token=true;$('entry').replaceChildren()
  }catch(err){if(form.isConnected){if(err.taken)await showTaken(err);else $('warn').textContent=err.message}return}finally{busy=false;submit.disabled=false}
+ if(!preview&&account.linked===false)return emailFlow(true,true)
  await proceed()
  }
 }
@@ -777,27 +790,55 @@ function development(){
  plot()
 }
 
-function recoveryFile(){
- if(preview||!account)return
- modal('Şifre kurtarma','<p>Şifreni unutursan bu tek kullanımlık dosyayla yenileyebilirsin. Dosyayı kimseyle paylaşma. Yeni dosya oluşturduğunda eskisi geçersiz olur.</p><form id="issue">'+input('confirmPw','Mevcut şifre','','password','autocomplete="current-password" maxlength="128"')+'<button class="green wide actions">Kurtarma dosyası oluştur</button></form><p role="alert" id="issueError"></p>')
- $('issue').onsubmit=async e=>{
+function mailInput(){
+ return input('mailAddr','E-posta','','email','maxlength="254" autocomplete="email" autocapitalize="none"')
+}
+function otpInput(){
+ return '<p id="mailMsg" role="status"></p>'+input('mailOtp','6 haneli doğrulama kodu','','text','inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"')
+}
+function emailFlow(link=false,initial=false){
+ const leave=()=>{if(link){if(initial)return proceed();return group()}auth(true)}
+ landing('<button class="plain" id="mailBack">'+(link?(initial?'Şimdilik geç':'← Profilim'):'← Girişe dön')+'</button><h1>'+(link?'E-postanı doğrula':'Şifremi unuttum')+'</h1><p>'+(link?'Şifreni unutursan hesabını bu adresle kurtarabilirsin. Mevcut profilin ve maçların korunur.':'Hesabına bağladığın e-posta adresini gir. Şifren yenilendiğinde tüm oturumların kapanır.')+'</p><form id="mailForm">'+mailInput()+(link?input('linkPass','Mevcut şifre','','password','maxlength="128" autocomplete="current-password"'):'')+'<div id="mailStep"></div><button class="green wide actions" id="mailSubmit">Kod gönder</button></form>'+(link?'':'<button class="plain actions wide" onclick="oldForgot()">Eski kurtarma dosyam var</button>'))
+ $('mailBack').onclick=leave
+ const form=$('mailForm'),btn=$('mailSubmit')
+ form.onsubmit=async e=>{
  e.preventDefault()
- const form=e.target,btn=form.querySelector('button')
  if(btn.disabled)return
  btn.disabled=true
+ const email=val('mailAddr'),password=link?$('linkPass').value:undefined
+ $('warn').textContent=''
  try{
- const res=await api({action:'recoveryFile',password:$('confirmPw').value})
+ if(!$('mailOtp')){
+ await api({action:'mailCode',purpose:link?'link':'reset',email,password})
  if(!form.isConnected)return
- modal('Dosyan hazır','<p>Dosyanı güvenli bir yere kaydet. Yalnızca şifreni unutursan gerekir.</p><a download="KadroX-Kurtarma.txt" id="saveKey" class="green wide actions" style="display:block;padding:15px;text-align:center;border-radius:12px;font-weight:bold;text-decoration:none">Dosyayı indir</a><details class="actions"><summary>İndiremiyorsan kodu göster</summary><input readonly id="keyText"></details><button class="plain wide actions" onclick="group()">Profile dön</button>')
- $('saveKey').href='data:text/plain;charset=utf-8,'+encodeURIComponent(res.code)
- $('keyText').value=res.code
- box.addEventListener('close',()=>{if($('keyText'))box.replaceChildren()},{once:true})
- }catch(err){if(form.isConnected)$('issueError').textContent=err.message}
+ $('mailAddr').readOnly=true
+ if(link)$('linkPass').readOnly=true
+ $('mailStep').innerHTML=otpInput()+(link?'':input('nextPass','Yeni şifre','','password','minlength="8" maxlength="128" autocomplete="new-password"')+input('repeatPass','Yeni şifre tekrar','','password','minlength="8" maxlength="128" autocomplete="new-password"'))+'<button type="button" class="plain actions" id="again">Adresi değiştir veya yeni kod iste</button>'
+ $('mailMsg').textContent=(link?'Kodu gönderdik.':'Adres doğrulanmış bir hesaba bağlıysa kod gönderilecek.')+' Kod 10 dakika geçerli. Spam klasörünü de kontrol et.'
+ $('again').onclick=()=>emailFlow(link,initial)
+ btn.textContent=link?'E-postayı doğrula':'Şifreyi yenile'
+ $('mailOtp').focus()
+ return
+ }
+ const otp=val('mailOtp')
+ if(link){
+ await api({action:'linkEmail',otp,email,password})
+ if(!form.isConnected)return
+ account.linked=true
+ if(initial)await proceed();else await group()
+ }else{
+ if($('nextPass').value!==$('repeatPass').value)throw Error('Şifreler eşleşmiyor.')
+ await api({action:'emailReset',otp,email,password:$('nextPass').value})
+ if(!form.isConnected)return
+ auth(true);$('warn').textContent='Şifren yenilendi. Yeni şifrenle giriş yap.'
+ }
+ }catch(err){if(form.isConnected)$('warn').textContent=err.message}
  finally{btn.disabled=false}
  }
 }
-function forgot(){
- landing('<button class="plain" onclick="auth(true)">← Girişe dön</button><h1>Şifremi unuttum</h1><p>Profilim bölümünde oluşturduğun dosyayı seç veya içindeki kodu gir. Şifre yenilenince tüm oturumlar kapanır.</p><form id="resetForm">'+handleInput()+'<label>Kurtarma dosyası<input id="resetFile" type="file" accept=".txt,text/plain"></label>'+input('resetCode','Kurtarma kodu','','password','autocomplete="off" maxlength="64" placeholder="Dosya seçince otomatik dolar"')+input('resetPw','Yeni şifre','','password','minlength="8" maxlength="128" autocomplete="new-password" placeholder="En az 8 karakter"')+'<button class="green wide actions">Şifremi yenile</button></form><p>Dosyan yoksa açık oturumundaki Profilim bölümünü kontrol et. Dosyayı oluşturmak için mevcut şifren gerekir.</p>')
+function forgot(){emailFlow()}
+function oldForgot(){
+ landing('<button class="plain" onclick="auth(true)">← Girişe dön</button><h1>Şifremi unuttum</h1><p>Önceden oluşturduğun dosyayı seç veya içindeki kodu gir. Şifre yenilenince tüm oturumlar kapanır.</p><form id="resetForm">'+handleInput()+'<label>Kurtarma dosyası<input id="resetFile" type="file" accept=".txt,text/plain"></label>'+input('resetCode','Kurtarma kodu','','password','autocomplete="off" maxlength="64" placeholder="Dosya seçince otomatik dolar"')+input('resetPw','Yeni şifre','','password','minlength="8" maxlength="128" autocomplete="new-password" placeholder="En az 8 karakter"')+'<button class="green wide actions">Şifremi yenile</button></form><p>Dosyan yoksa açık oturumundaki Profilim bölümünü kontrol et. Dosyayı oluşturmak için mevcut şifren gerekir.</p>')
  $('resetFile').onchange=async e=>{
  const f=e.target.files[0],field=$('resetCode'),warn=$('warn')
  field.value='';warn.textContent=''
@@ -818,7 +859,7 @@ function forgot(){
  const username=val('handleName')
  await api({action:'resetPassword',username,password:$('resetPw').value,code:val('resetCode')})
  auth(true);$('handleName').value=username
- $('warn').textContent='Şifren yenilendi. Giriş yaptıktan sonra yeni bir kurtarma dosyası oluştur.'
+ $('warn').textContent='Şifren yenilendi. Giriş yaptıktan sonra e-postanı bağla.'
  }catch(err){if(form.isConnected)$('warn').textContent=err.message}
  finally{btn.disabled=false}
  }
@@ -828,7 +869,7 @@ async function group(){
  try{account=await api({action:'me'})}catch(e){if(account)alert(e.message);return}
  const a=account
  modal('Profilim','<div class="identity">'+portrait()+'<h2>'+esc(a.name)+'</h2><small>@'+esc(a.username)+'</small></div>'+profileStats(a)+
- '<button class="green wide actions" onclick="development()">Kariyer gelişimi</button><button class="wide actions" onclick="editPlayer()">Profili düzenle</button>'+(preview?'':'<button class="wide actions" onclick="recoveryFile()">Şifre kurtarma</button>')+'<button class="wide actions" onclick="home()">Maçlarım</button><button class="plain wide actions" onclick="logout()">Çıkış yap</button>')
+ '<button class="green wide actions" onclick="development()">Kariyer gelişimi</button><button class="wide actions" onclick="editPlayer()">Profili düzenle</button>'+(preview?'':a.linked?'<p>E-posta doğrulandı ✓</p>':'<button class="wide actions" onclick="emailFlow(true)">E-posta bağla</button>')+'<button class="wide actions" onclick="home()">Maçlarım</button><button class="plain wide actions" onclick="logout()">Çıkış yap</button>')
 }
 async function saveProfile(name,pic,username){
  const btn=$('submit');if(btn.disabled)return;btn.disabled=true
