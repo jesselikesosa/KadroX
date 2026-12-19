@@ -93,6 +93,46 @@ body.introPage #entry{background:none;border:none;padding:0;box-shadow:none}
 .handleBox button{font-size:13px;color:var(--lime)}
 #handleNote:not(:empty){color:#ffcf82;font-size:14px;margin-top:9px}
 .handleOptions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.handleOptions button{color:var(--lime);padding:8px 10px;overflow-wrap:anywhere}
+
+#deskScene,.desktopCopy,.features{display:none}
+.oldLinks{font-size:13px;text-align:center;color:var(--gray);margin:10px 0 16px}.oldLinks summary{cursor:pointer;padding:8px}
+#sentNote:not(:empty){padding:16px;background:#21372c;border-radius:14px;color:#e0f9dc}
+#shell{width:100%;min-height:100svh}
+@media(min-width:820px){
+ body,body.introPage{background:#0d151c}
+ body>.demo{padding:9px;font-size:12px;color:#bdcad3;background:#101e26}
+ body.introPage #landing{width:min(90%,1320px);max-width:none;padding:0}
+ #welcome{display:grid;grid-template-columns:46% 54%;grid-template-rows:90px 1fr auto auto;min-height:min(100svh,990px);border:0;border-radius:0;overflow:visible}
+ #welcome .brand{grid-area:1/1/2/3;padding:0;border-bottom:1px solid #27353d}
+ #welcome .logo{font-size:30px;gap:11px}#welcome .logo svg{width:36px;height:36px}
+ #welcome .scene{display:contents}
+ #welcome h1{grid-area:2/1;align-self:end;font-size:clamp(52px,6.15vw,93px);padding:60px 0 0;letter-spacing:-.07em}
+ #welcome .desktopCopy{display:block;grid-area:3/1;font-size:clamp(16px,1.4vw,21px);color:#b5c7d2;max-width:24em;margin:24px 0 18px;z-index:1}
+ #welcome .art{grid-area:2/2/5/3;align-self:center;justify-self:center;width:116%;max-height:none;margin:0;mask-image:linear-gradient(90deg,transparent,#000 22%,#000 82%,transparent);pointer-events:none}
+ body.introPage{overflow-x:hidden}
+ #welcome .welcomeActions{grid-area:4/1;display:grid;grid-template-columns:1fr 1fr;column-gap:12px;z-index:1;background:transparent;padding:0 0 clamp(54px,10vh,122px);max-width:430px}
+ #welcome .quick,#welcome .ticket,#welcome .fine{grid-column:1/-1;text-align:left;justify-content:flex-start;padding:0}
+ #welcome .fine{margin:0;font-size:12px}
+ .features{grid-area:5/1/6/3;display:grid;grid-template-columns:repeat(3,1fr);padding:32px 0 42px;border-top:1px solid #2a3841}
+ .features div{padding-left:12%;border-left:1px solid #2a3841}.features div:first-child{padding:0;border:0}
+ .features b{font-size:20px;letter-spacing:-.6px}.features span{display:block;color:#a3b7c3;font-size:14px;margin-top:7px}
+ #landing.authView{width:min(90%,1120px);margin:4vh auto;display:grid;grid-template-columns:1fr minmax(390px,44%);gap:16px 6%;align-items:center}
+ #landing.authView>.logo,#landing.dashView>.logo{text-align:left;margin:0;padding:12px 0 24px;border-bottom:1px solid #27353d;grid-column:1/-1}
+ #deskScene{display:block}#deskScene b{font:italic 900 clamp(48px,5.5vw,74px)/.98 Arial;letter-spacing:-.065em}#deskScene i{color:var(--lime)}
+ #deskScene svg{width:100%;height:auto;display:block;stroke:none;mask-image:linear-gradient(90deg,transparent,black 10%,black 90%,transparent)}
+ #entry.panel{padding:clamp(22px,2.6vw,36px);border-radius:22px}
+ #landing.dashView{width:min(90%,1120px);margin:4vh auto}
+ #landing.dashView #entry{padding:20px 0;border:none;background:none}
+ .matchCols{display:grid;grid-template-columns:minmax(300px,34%) minmax(0,1fr);align-items:start;gap:26px}
+ .matchCols>*{background:#141d26;border:1px solid var(--border);padding:24px;border-radius:18px}
+ .matchList>:first-child{margin-top:0}.matchList .game{padding:16px}
+ #shell header>div{height:76px;gap:24px}header .logo{order:-1;font-size:26px}header .logo svg{display:block}header #account{margin-left:auto}
+ #shell .intro{display:flex;align-items:center;justify-content:space-between;margin:20px 0;gap:16px}
+ #shell .intro>.line{margin:0;flex:none}#shell .intro>.line button{flex:auto;padding:13px 16px}
+ #shell h1{font-size:32px}#shell .grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(278px,25vw,340px);gap:22px}
+ #shell aside{grid-template-columns:1fr}#shell canvas{border-radius:18px}
+ #shell .hint{display:flex}#shell .team{padding:16px 0}dialog{max-width:470px;padding:24px}
+}
 </style>
 <div class="demo">Web önizlemesi · Yerel kayıt</div><div id="network"></div><div id="landing" hidden><div class="logo">Kadro<span>X</span></div><div class="panel" id="entry"></div></div><div id="shell" hidden><header><div><button class="returnGames" onclick="home()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Maçlarım</button><div class="line logo"><svg viewBox="0 0 36 36"><rect x="3" y="2" width="30" height="32" rx="6" fill="currentColor"/><path d="M3 18H33M12 2V8H24V2M12 34V28H24V34" stroke="#121912"/><circle cx="18" cy="18" r="5" stroke="#121912"/></svg><div>Kadro<span>X</span></div></div><button id="account" onclick="group()">Profilim</button></div></header>
 <main><div class="row lobby"><button onclick="roster()" data-i="people">Oyuncular</button><small class="admin" id="role">Yönetici</small><button class="admin green" id="inviteBtn" onclick="invites()">Davet bağlantısı</button></div><div class="row intro"><div><div class="line"><h1 id="title"></h1><button id="edit" aria-label="Maçı düzenle" onclick="settings()" data-i="pen"></button></div><div class="meta line" id="info"></div></div><div class="line"><button id="move" onclick="toggle()" data-i="swap">Yer değiştir</button><button class="green" onclick="share()" data-i="share">Kadroyu paylaş</button></div></div>
@@ -535,7 +575,7 @@ $('star').textContent=state.phase==='ready'?'Maç bitince oy verin.':state.phase
 $('award').textContent=state.phase==='done'?'Sonuçlar':state.phase==='open'?(state.admin?'Oylamayı yönet':state.myVote!=null?'Oyumu değiştir':'MVP seç'):(state.admin?'Oylamayı aç':'MVP oylaması')
 $('move').innerHTML=icon(mode?'close':'swap')+(mode?'Vazgeç':'Yer değiştir');$('move').classList.toggle('active',mode)
 $('hint').innerHTML=icon('tap')+(mode?(first<0?'Yerini değiştireceğin ilk oyuncuyu seç.':'Şimdi ikinci oyuncuyu seç.'):'Profilini görmek için oyuncuya dokun.')
-$('capacity').textContent=ids().filter(i=>player(i).joined).length+' / '+ids().length+' oyuncu';$('inviteBtn').hidden=state.phase!=='ready';draw(field,preview||innerWidth<=640)}
+$('capacity').textContent=ids().filter(i=>player(i).joined).length+' / '+ids().length+' oyuncu';$('inviteBtn').hidden=state.phase!=='ready';draw(field,innerWidth<820)}
 function avg(t){const rated=state.order[t].slice(0,state.n).filter(i=>player(i).s);return rated.length?(rated.reduce((a,i)=>a+overall(i),0)/rated.length).toFixed(1).replace('.',','):'–'}
 function toggle(){mode=!mode;first=-1;render()}
 field.onclick=e=>{let b=field.getBoundingClientRect(),s=spots.find(({x,y,R})=>Math.hypot((e.clientX-b.left)*field.width/b.width-x,(e.clientY-b.top)*field.height/b.height-y-14)<R+(state.n===11?39:43));if(!s)return
@@ -613,13 +653,14 @@ async function api(q){
 }
 function landing(html){
  document.body.classList.remove('introPage')
+ const dash=html.includes('id="enter"'),front=html.includes('id="welcome"')
+ $('landing').className=dash?'dashView':front?'':'authView'
+ const prev=$('deskScene');if(prev)prev.remove()
+ if(!front&&!dash)$('entry').insertAdjacentHTML('beforebegin','<div id="deskScene" aria-hidden="true"><b>Kadronu kur.<br><i>Sahaya çık.</i></b>'+stadiumArt()+'</div>')
  window.scrollTo(0,0)
  box.close();$('shell').hidden=true;$('landing').hidden=false;$('entry').innerHTML=html+'<p id="warn" role="alert"></p>'
 }
-function welcome(){
- document.body.classList.remove('manager','locked')
- preview=false;room=matchHash();banner('KadroX · Web')
- landing(`<section id="welcome"><div class="brand"><div class="line logo"><svg viewBox="0 0 36 36"><rect x="3" y="2" width="30" height="32" rx="6" fill="currentColor"/><path d="M3 18H33M12 2V8H24V2M12 34V28H24V34" stroke="#121912"/><circle cx="18" cy="18" r="5" stroke="#121912"/></svg><div>Kadro<span>X</span></div></div><span class="badge">BETA</span></div><div class="scene"><h1>Kadronu kur.<br><span>Sahaya çık.</span></h1><svg class="art" aria-hidden="true" viewBox="0 0 400 292" preserveAspectRatio="xMidYMid meet"><defs>
+function stadiumArt(){return `<svg class="art" aria-hidden="true" viewBox="0 0 400 292" preserveAspectRatio="xMidYMid meet"><defs>
 <radialGradient id="halo"><stop stop-color="#ecffff" stop-opacity=".95"/><stop offset=".3" stop-color="#89e4fc" stop-opacity=".32"/><stop offset="1" stop-color="#5fd0ff" stop-opacity="0"/></radialGradient>
 <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#cdfaff" stop-opacity=".19"/><stop offset="1" stop-color="#61e5ff" stop-opacity="0"/></linearGradient>
 <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#41ae68"/><stop offset="1" stop-color="#06372f"/></linearGradient>
@@ -634,12 +675,16 @@ function welcome(){
 <g stroke="#e4ffef" opacity=".8"><path d="M-10 260L300 164M0 211H400" stroke-width="3"/><path d="M64 164L33 184H209L181 164"/><path fill="url(#net)" stroke-width="2" d="M90 165V141H155V165Z"/></g>
 <ellipse cx="264" cy="242" rx="83" ry="10" fill="#001b19" opacity=".7"/>
 <g transform="translate(275 190) rotate(16)"><circle r="55" fill="url(#leather)" stroke="#e4fff7"/><path d="M-7 -23L-26 -39M12 -11L39 -17M6 11L21 32M-18 11L-31 33M-26 -11L-48 -13M-31 33L-47 19L-48 -13L-26 -39L10 -45L39 -17L45 14L21 32L-8 45L-31 33" stroke="#667f82" stroke-width="1.3"/><path fill="#0b1923" d="M-7 -23L12 -11L6 11H-18L-26 -11ZM-41 -35L-26 -39L-12 -53Q-29 -49 -41 -35M39 -17L32 -34L42 -34Q54 -20 54 -2L48 -1ZM21 32L40 20L42 33Q29 49 14 51ZM-31 33L-46 20L-48 25Q-36 47 -18 50L-16 42ZM-48 -13L-46 6L-54 10Q-57 -12 -48 -25Z"/><path d="M-16 -7L-8 -13L1 -7L-9 -9Z" fill="#baff49"/></g>
-<path d="M0 230H400V292H0Z" fill="url(#shade)"/></svg></div><div class="welcomeActions">
+<path d="M0 230H400V292H0Z" fill="url(#shade)"/></svg>`}
+function welcome(){
+ document.body.classList.remove('manager','locked')
+ preview=false;room=matchHash();banner('KadroX · Web')
+ landing(`<section id="welcome"><div class="brand"><div class="line logo"><svg viewBox="0 0 36 36"><rect x="3" y="2" width="30" height="32" rx="6" fill="currentColor"/><path d="M3 18H33M12 2V8H24V2M12 34V28H24V34" stroke="#121912"/><circle cx="18" cy="18" r="5" stroke="#121912"/></svg><div>Kadro<span>X</span></div></div><span class="badge">BETA</span></div><div class="scene"><h1>Kadronu kur.<br><span>Sahaya çık.</span></h1><p class="desktopCopy">Takımını kur, kadroyu paylaş ve maçın yıldızını birlikte seç.</p>${stadiumArt()}</div><div class="welcomeActions">
  ${room?'<div class="ticket">Bir maça davet edildin</div>':''}
  <button class="green" onclick="auth(false)">Kayıt ol <span aria-hidden="true">→</span></button>
  <button class="outline" onclick="auth(true)">Giriş yap</button>
  <button class="plain quick" onclick="sampleGame()">Örnek maçı dene <span aria-hidden="true">↗</span></button>
- <p class="fine">Profilinle her cihazdan giriş yapabilirsin. Örnek maçlar kaydedilmez.</p></div></section>`)
+ <p class="fine">Profilinle her cihazdan giriş yapabilirsin. Örnek maçlar kaydedilmez.</p></div><div class="features"><div><b>5×5 – 11×11</b><span>Maç formatları</span></div><div><b>Oyuncu kartları</b><span>Takım arkadaşlarının puanları</span></div><div><b>MVP oylaması</b><span>Her maçın yıldızı</span></div></div></section>`)
  document.body.classList.add('introPage')
 }
 async function sampleGame(){
@@ -671,6 +716,23 @@ async function showTaken(e){
  options.append(btn)
  }
 }
+function remindForm(){
+ landing('<button class="plain" onclick="auth(true)">← Girişe dön</button><h1>Kullanıcı adımı unuttum</h1><p>Doğrulanmış e-postanla doğrudan giriş yapabilir veya kullanıcı adını bu adrese gönderebilirsin.</p><form id="reminder">'+mailInput()+'<button class="wide green actions">Kullanıcı adımı gönder</button></form><p id="sentNote" role="status"></p><button class="plain wide" id="useEmail">E-postayla giriş yap</button>')
+ const form=$('reminder'),mail=$('mailAddr')
+ $('useEmail').onclick=()=>{const value=mail.value.trim();auth(true);$('handleName').value=value;$(value?'pass':'handleName').focus()}
+ form.onsubmit=async ev=>{
+ ev.preventDefault()
+ const button=form.querySelector('button')
+ if(button.disabled)return
+ button.disabled=true;$('warn').textContent=''
+ try{
+ await api({action:'remindUsername',email:mail.value.trim()})
+ if(!form.isConnected)return
+ form.hidden=true
+ $('sentNote').textContent='Bu adres doğrulanmış bir hesaba bağlıysa kullanıcı adın e-postana gönderilecek. Spam klasörünü de kontrol et.'
+ }catch(err){if(form.isConnected){$('warn').textContent=err.message;button.disabled=false}}
+ }
+}
 function auth(login=false,migrate=false,local=false){
  preview=local||migrate
  room=preview?'':matchHash()
@@ -678,13 +740,13 @@ function auth(login=false,migrate=false,local=false){
  const title=migrate?'Eski profilini taşı':login?'Giriş yap':'Kayıt ol'
  landing('<button class="plain" onclick="welcome()">← Geri</button><h1>'+title+'</h1>'+
  (room?'<p>Maç daveti</p>':'')+
- '<p>'+(migrate?'Eski kodunu bir kez gir. Maçların ve profilin yeni kullanıcı adına aktarılacak.':login?'Kullanıcı adın ve şifrenle devam et.':'Sahadaki adını ve sana özel kullanıcı adını belirle.')+'</p>'+
+ '<p>'+(migrate?'Eski kodunu bir kez gir. Maçların ve profilin yeni kullanıcı adına aktarılacak.':login&&!preview?'Kullanıcı adını veya doğrulanmış e-postanı kullan.':login?'Kullanıcı adın ve şifrenle devam et.':'Sahadaki adını ve sana özel kullanıcı adını belirle.')+'</p>'+
  '<form id="auth">'+(migrate?input('restoreCode','Eski kişisel kod','','password','maxlength="64" autocomplete="off"'):login?'':input('nick','Sahadaki adın','','text','maxlength="15" autocomplete="nickname"'))+
- handleInput()+(!login&&!preview?mailInput():'')+'<label>Şifre<div class="handleBox"><input id="pass" name="password" type="password" required minlength="8" maxlength="128" placeholder="En az 8 karakter" autocomplete="'+(login?'current-password':'new-password')+'"><button class="plain" id="showPass" type="button">Göster</button></div></label>'+
+ (login&&!preview?'<label>Kullanıcı adı veya e-posta<input id="handleName" name="username" autocomplete="username" maxlength="254" required autocapitalize="none" spellcheck="false"></label><div id="handleNote"></div>':handleInput())+(!login&&!preview?mailInput():'')+'<label>Şifre<div class="handleBox"><input id="pass" name="password" type="password" required minlength="8" maxlength="128" placeholder="En az 8 karakter" autocomplete="'+(login?'current-password':'new-password')+'"><button class="plain" id="showPass" type="button">Göster</button></div></label>'+
  '<div id="regStep"></div><button id="authSubmit" class="wide green actions">'+(migrate?'Profili taşı':!login&&!preview?'Doğrulama kodu gönder':room?'Maça katıl':title)+'</button></form>'+
  '<button id="toggleAuth" class="plain wide actions">'+(migrate?'Girişe dön':login?'Kayıt ol':'Giriş yap')+'</button>'+
- (login&&!local?'<button type="button" class="plain wide actions" onclick="forgot()">Şifremi unuttum</button>':'')+
- (login&&!local&&!room?'<button id="legacyLogin" class="plain wide actions">Eski yerel profilimi aç</button><button id="moveOld" class="plain wide actions">Eski giriş kodum var</button>':'')+
+ (login&&!local?'<button type="button" class="plain wide actions" onclick="forgot()">Şifremi unuttum</button><button class="plain wide" type="button" onclick="remindForm()">Kullanıcı adımı unuttum</button>':'')+
+ (login&&!local&&!room?'<details class="oldLinks"><summary>Eski profil seçenekleri</summary><button id="legacyLogin" class="plain wide actions">Eski yerel profilimi aç</button><button id="moveOld" class="plain wide actions">Eski giriş kodum var</button></details>':'')+
  '<small>'+(preview?'Yalnızca bu tarayıcıdaki eski veriler açılır.':'Bu sayfayı yenilediğinde veya yeniden açtığında tekrar giriş yapman gerekir.')+'</small>')
  $('toggleAuth').onclick=()=>auth(migrate||!login)
  if($('legacyLogin'))$('legacyLogin').onclick=()=>auth(true,false,true)
@@ -727,9 +789,9 @@ async function home(){
 }
 function dashboard(msg=''){
  landing('<button class="plain" onclick="logout()">← Çıkış yap</button><div class="row"><h1>Maçlarım</h1><button class="myprofile" onclick="group()">'+profileLabel(account)+'</button></div><p>'+esc(account.name)+' · @'+esc(account.username)+'</p>'+
- '<form id="enter">'+input('matchTitle','Maç adı','Akşam maçı')+'<label>Takım başına oyuncu<select id="size">'+Object.keys(forms).map(n=>'<option value="'+n+'" '+(n==='7'?'selected':'')+'>'+n+' × '+n+'</option>').join('')+'</select></label><button class="wide green actions">Maç oluştur</button></form>'+
+ '<div class="matchCols"><form id="enter"><h2>Yeni maç</h2>'+input('matchTitle','Maç adı','Akşam maçı')+'<label>Takım başına oyuncu<select id="size">'+Object.keys(forms).map(n=>'<option value="'+n+'" '+(n==='7'?'selected':'')+'>'+n+' × '+n+'</option>').join('')+'</select></label><button class="wide green actions">Maç oluştur</button></form><div class="matchList">'+
  (!preview||account.games.some(g=>g.room===demo.invitation)?'':'<button class="wide actions joinDemo" onclick="sampleGame()">Maça katıl · Örnek maç</button>')+
- (account.games.length?'<h3 class="actions">Geçmiş maçlarım</h3>'+account.games.map(g=>'<button class="wide actions game" data-room="'+esc(g.room)+'"><span>'+esc(g.title)+' · #'+g.match+'<small>'+esc(g.date)+' · '+esc(g.place)+'</small><small>Maç puanı '+(g.rating??'–')+'</small></span><strong>'+(g.mvp?'MVP':g.phase==='done'?'Bitti':g.phase==='open'?'Oylama':'Kadro')+'</strong></button>').join(''):'<p class="actions">Yeni bir maç oluştur veya davet bağlantını aç.</p>'))
+ (account.games.length?'<h3 class="actions">Geçmiş maçlarım</h3>'+account.games.map(g=>'<button class="wide actions game" data-room="'+esc(g.room)+'"><span>'+esc(g.title)+' · #'+g.match+'<small>'+esc(g.date)+' · '+esc(g.place)+'</small><small>Maç puanı '+(g.rating??'–')+'</small></span><strong>'+(g.mvp?'MVP':g.phase==='done'?'Bitti':g.phase==='open'?'Oylama':'Kadro')+'</strong></button>').join(''):'<p class="actions">Yeni bir maç oluştur veya davet bağlantını aç.</p>')+'</div></div>')
  $('warn').textContent=msg
  document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{go(b.dataset.room);proceed()})
  $('enter').onsubmit=e=>{e.preventDefault();enterRoom({action:'create',title:val('matchTitle'),date:initial.date,n:+val('size')})}
