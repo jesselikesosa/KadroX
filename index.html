@@ -140,6 +140,21 @@ body.introPage #entry{background:none;border:none;padding:0;box-shadow:none}
  #shell aside{grid-template-columns:1fr}#shell canvas{border-radius:18px}
  #shell .hint{display:flex}#shell .team{padding:16px 0}dialog{max-width:470px;padding:24px}
 }
+
+.peerNav{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 20px}
+.peerNav button{flex:1 1 auto;font-size:14px;padding:12px 9px}
+#peerBadge{background:var(--lime);color:#142016;padding:2px 7px;border-radius:16px}
+.peerItem{padding:15px;border:1px solid #35434d;border-radius:15px;margin:12px 0 18px;background:#101820}
+.peerItem .peerNav{margin-bottom:0}
+.peerLabel,.statGuide>div{display:flex;align-items:center;gap:12px;margin-bottom:10px;overflow-wrap:anywhere}
+.peerLabel>span{width:42px;height:42px;display:grid;place-items:center;color:var(--lime);border:1px solid var(--lime);border-radius:50%;font-weight:800;flex-shrink:0}
+.peerLabel small,.statGuide small{display:block;color:#b5c4cd;line-height:1.45;margin-top:3px}
+.statGuide>div{border-bottom:1px solid #2e3a43;padding:10px 0;align-items:start;margin:0}
+.statGuide b{color:var(--lime);min-width:48px;background:#24332a;border-radius:7px;padding:6px 3px;text-align:center;font-size:13px}
+.statHelp{margin:14px 0;font-size:14px}
+.statHelp summary,.peerSuccess{color:var(--lime);cursor:pointer}
+#peerResult{margin-top:12px}
+#peerList h3{font-size:16px;margin-top:16px}
 </style>
 <div class="demo">Web önizlemesi · Yerel kayıt</div><div id="network"></div><div id="landing" hidden><div class="logo">Kadro<span>X</span></div><div class="panel" id="entry"></div></div><div id="shell" hidden><header><div><button class="returnGames" onclick="home()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Maçlarım</button><div class="line logo"><svg viewBox="0 0 36 36"><rect x="3" y="2" width="30" height="32" rx="6" fill="currentColor"/><path d="M3 18H33M12 2V8H24V2M12 34V28H24V34" stroke="#121912"/><circle cx="18" cy="18" r="5" stroke="#121912"/></svg><div>Kadro<span>X</span></div></div><button id="account" onclick="group()">Profilim</button></div></header>
 <main><div class="row lobby"><button onclick="roster()" data-i="people">Oyuncular</button><small class="admin" id="role">Yönetici</small><button class="admin green" id="inviteBtn" onclick="invites()">Davet bağlantısı</button></div><div class="row intro"><div><div class="line"><h1 id="title"></h1><button id="edit" aria-label="Maçı düzenle" onclick="settings()" data-i="pen"></button></div><div class="meta line" id="info"></div></div><div class="line"><button id="move" onclick="toggle()" data-i="swap">Yer değiştir</button><button class="green" onclick="share()" data-i="share">Kadroyu paylaş</button></div></div>
@@ -631,7 +646,7 @@ async function refreshCard(i){
  const tier=cardTier(p.rating,m),slot=own?'–':position(i),pos=p.preferred_position||({FV:'ST',DEF:'DF'}[slot]||slot)
  host.dataset.who=i
  const identity='<div class="identity">'+(tier?'':portrait(p))+'<h2>'+esc(p.name)+'</h2><small>@'+esc(p.username||'oyuncu')+positionTag(p)+(tier?' · '+tier:'')+(m?' · Maçın yıldızı':'')+'</small></div>'
- host.innerHTML=identity+(tier?'<canvas id="card" aria-label="'+tier+' oyuncu kartı"></canvas>':'')+profileStats(p)+(own?(tier?'<button class="wide" id="saveCard" disabled onclick="download($(\'card\'),\'kart.png\')">Kartı indir</button>':''):cardActions(i,tier))
+ host.innerHTML=identity+(tier?'<canvas id="card" aria-label="'+tier+' oyuncu kartı"></canvas>':'')+profileStats(p)+statHelp()+(own?(tier?'<button class="wide" id="saveCard" disabled onclick="download($(\'card\'),\'kart.png\')">Kartı indir</button>':''):cardActions(i,tier))
  if(!tier)return
  const el=$('card'),a=art[tier],im=new Image
  if(p.pic)im.src=p.pic
@@ -969,9 +984,10 @@ function inviteId(value){
 }
 function dashboard(msg='',joinMode=false){
  landing('<button class="plain" onclick="logout()">← Çıkış yap</button><div class="row"><h1>Maçlarım</h1><button class="myprofile" onclick="group()">'+profileLabel(account)+'</button></div><p>'+esc(account.name)+' · @'+esc(account.username)+positionTag(account)+'</p>'+
- '<div class="matchCols"><div><div class="matchChoices"><button id="createPick" aria-pressed="true">Maç oluştur</button><button id="joinPick" aria-pressed="false">Maça katıl</button></div><form id="enter">'+input('matchTitle','Maç adı','Akşam maçı')+'<label>Takım başına oyuncu<select id="size">'+Object.keys(forms).map(n=>'<option value="'+n+'" '+(n==='7'?'selected':'')+'>'+n+' × '+n+'</option>').join('')+'</select></label><button class="wide green actions">Kadroyu oluştur</button></form><form id="joinMatch" hidden>'+(preview?'<p>Örnek maçı açarak kadroya göz atabilirsin. Gerçek davetler için hesabına giriş yap.</p>':'<label>Davet bağlantısı<input type="text" id="joinLink" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Davet bağlantısını yapıştır"></label><small>Maçı oluşturan kişinin gönderdiği KadroX bağlantısını kullan.</small>')+'<button class="wide green actions">'+(preview?'Örnek maçı aç':'Maça katıl')+'</button><div id="joinError" role="alert"></div></form></div><div class="matchList">'+
+ peerNav()+'<div class="matchCols"><div><div class="matchChoices"><button id="createPick" aria-pressed="true">Maç oluştur</button><button id="joinPick" aria-pressed="false">Maça katıl</button></div><form id="enter">'+input('matchTitle','Maç adı','Akşam maçı')+'<label>Takım başına oyuncu<select id="size">'+Object.keys(forms).map(n=>'<option value="'+n+'" '+(n==='7'?'selected':'')+'>'+n+' × '+n+'</option>').join('')+'</select></label><button class="wide green actions">Kadroyu oluştur</button></form><form id="joinMatch" hidden>'+(preview?'<p>Örnek maçı açarak kadroya göz atabilirsin. Gerçek davetler için hesabına giriş yap.</p>':'<label>Davet bağlantısı<input type="text" id="joinLink" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Davet bağlantısını yapıştır"></label><small>Maçı oluşturan kişinin gönderdiği KadroX bağlantısını kullan.</small>')+'<button class="wide green actions">'+(preview?'Örnek maçı aç':'Maça katıl')+'</button><div id="joinError" role="alert"></div></form></div><div class="matchList">'+
  (!preview||account.games.some(g=>g.room===demo.invitation)?'':'<button class="wide actions joinDemo" onclick="sampleGame()">Maça katıl · Örnek maç</button>')+
  (account.games.length?'<h3 class="actions">Geçmiş maçlarım</h3>'+account.games.map(g=>'<button class="wide actions game" data-room="'+esc(g.room)+'"><span>'+esc(g.title)+' · #'+g.match+'<small>'+esc(g.date)+' · '+esc(g.place)+'</small><small>Maç puanı '+(g.rating??'–')+'</small></span><strong>'+(g.mvp?'MVP':g.phase==='done'?'Bitti':g.phase==='open'?'Oylama':'Kadro')+'</strong></button>').join(''):'<p class="actions">Yeni bir maç oluştur veya davet bağlantını aç.</p>')+'</div></div>')
+ peerBadge()
  const pick=joining=>{
  $('enter').hidden=joining
  $('joinMatch').hidden=!joining
@@ -1029,7 +1045,7 @@ function development(){
  if(!points.length){
   modal('Kariyer gelişimi','<p>İki farklı oyuncu seni değerlendirdiğinde ilk puanın burada görünür. Sonraki maçlarda değişimi takip edebilirsin.</p>'+back);return
  }
- modal('Kariyer gelişimi','<label>Gösterge<select id="metric">'+['Genel rating',...keys].map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')+'</select></label><div id="progressChart"></div><div id="pointDetails"></div><input id="pointRange" aria-label="İncelenen maç" type="range" min="0" max="'+(points.length-1)+'" value="'+(points.length-1)+'" '+(points.length===1?'hidden':'')+'><div id="summaryGrid"></div><p class="trendNote">Her nokta, o maça kadar verilen geçerli oyların ortalaması. Genel rating, her maçtaki mevkine göre ağırlıklandırılır. Oysuz maçlar grafiğe eklenmez.</p>'+back)
+ modal('Kariyer gelişimi','<label>Gösterge<select id="metric">'+['Genel rating',...keys].map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')+'</select></label><div id="progressChart"></div><div id="pointDetails"></div><input id="pointRange" aria-label="İncelenen değerlendirme" type="range" min="0" max="'+(points.length-1)+'" value="'+(points.length-1)+'" '+(points.length===1?'hidden':'')+'><div id="summaryGrid"></div><p class="trendNote">Her nokta o tarihe kadar biriken maç ve arkadaş oylarını içerir. Arkadaş değerlendirmeleri maç sayısına ve MVP’ye eklenmez.</p>'+back)
  const select=$('metric'),range=$('pointRange')
  function plot(){
   const index=Number(select.value),values=points.map(p=>p.values[index]),n=values.length,at=Number(range.value)
@@ -1224,10 +1240,109 @@ function mvp(){
 function choose(i){send('vote',{target:i},()=>note('MVP oyun kaydedildi.'))}
 function finishPoll(){send('finish',{},mvp)}
 function nextMatch(){if(confirm('Aynı grup ve aynı yönetici ile devam edilsin mi? MVP oyları sıfırlanır.'))send('next')}
+const statNotes=[
+ ['PAC','İlk adımda hızlanma ve sprint hızı.'],
+ ['SHO','Şut gücü, isabet ve pozisyonları gole çevirme.'],
+ ['PAS','Kısa ve uzun paslarda isabet, doğru zamanda doğru oyuncuyu bulma.'],
+ ['DRI','İlk kontrol, dar alanda top sürme ve rakip geçme.'],
+ ['DEF','Pozisyon alma, top kapma ve pas yollarını kesme. Kalecide kurtarışlar.'],
+ ['PHY','Dayanıklılık, denge ve ikili mücadele gücü.']
+]
+function statGuide(){
+ return '<div class="statGuide">'+statNotes.map(([abbr,text],i)=>'<div><b>'+abbr+'</b><section><strong>'+keys[i]+'</strong><small>'+text+'</small></section></div>').join('')+
+ '</div><h3>Rating nasıl hesaplanır?</h3><p>Her stat 1–99 arasında puanlanır. İki farklı kişi seni değerlendirdiğinde rating’in görünür. Her stat, maç ve arkadaş oylarının ortalamasıdır.</p><p>Genel rating’de kaleci ve defansta savunma, orta sahada pas, santraforda şut daha etkilidir. Arkadaş oyunda profilindeki mevki kullanılır. Mevki seçmediysen altı stat eşit ağırlıktadır.</p><p>47–64 Bronz · 65–74 Gümüş · 75–89 Altın · 90–99 Ejderha. Maçın MVP’sine özel TOTY kartı verilir.</p>'
+}
+function openStats(){modal('Stat rehberi',statGuide())}
+function statHelp(){return '<details class="statHelp"><summary>Statlar ne anlama geliyor?</summary>'+statGuide()+'</details>'}
+function peerNav(){
+ return '<nav class="peerNav" aria-label="Oyuncu işlemleri">'+(preview?'':'<button onclick="findPeer()">Oyuncu ara</button><button onclick="peerInbox()">İstekler <b id="peerBadge" hidden></b></button>')+'<button onclick="openStats()">Stat rehberi</button></nav>'
+}
+async function peerBadge(){
+ const badge=$('peerBadge')
+ if(!badge||!token||preview||document.hidden||$('landing').hidden)return
+ try{
+  const {count}=await api({action:'peerCount'})
+  if(badge===$('peerBadge')){badge.hidden=!count;badge.textContent=count}
+ }catch{}
+}
+function peerLabel(p){
+ return '<div class="peerLabel"><span>'+esc(p.name.slice(0,1).toLocaleUpperCase('tr'))+'</span><section><strong>'+esc(p.name)+'</strong>'+positionTag(p)+'<small>@'+esc(p.username)+'</small></section></div>'
+}
+function findPeer(){
+ modal('Oyuncu ara','<p>Arkadaşını maç kurmadan değerlendirmek için önce onayını al.</p><form id="findPeer"><label>Kullanıcı adı<input id="peerName" required minlength="3" maxlength="21" placeholder="@kullanıcı_adı" autocomplete="off" autocapitalize="none" spellcheck="false"></label><button class="wide green actions">Ara</button></form><div id="peerResult" aria-live="polite"></div><button class="wide plain actions" onclick="peerInbox()">Değerlendirme istekleri →</button>')
+ const result=$('peerResult'),name=$('peerName')
+ name.oninput=()=>result.replaceChildren()
+ $('findPeer').onsubmit=async e=>{
+  e.preventDefault()
+  const handle=name.value.trim()
+  result.textContent='Aranıyor…'
+  try{
+   const p=await api({action:'peerFind',handle})
+   if(result!==$('peerResult')||name.value.trim()!==handle)return
+   const status={pending:'Onay bekleniyor',accepted:'Onaylandı · İsteklerden oy ver',done:'Bu oyuncuyu zaten değerlendirdin.',declined:'Şu anda yeni istek gönderemezsin.'}
+   result.innerHTML='<article class="peerItem">'+peerLabel(p)+(p.status?'<p>'+status[p.status]+'</p>':'<button class="wide" id="askPeer">Değerlendirme isteği gönder</button>')+'</article>'
+   if(!p.status)$('askPeer').onclick=e=>peerChange(e.currentTarget,'peerInvite',p,'İstek gönderildi. Onaylandığında buradan oy verebilirsin.')
+  }catch(err){if(name.value.trim()===handle)result.textContent=err.message}
+ }
+}
+async function peerChange(button,action,p,msg,s){
+ const block=button.closest('article,form')||button.parentNode
+ const buttons=block.querySelectorAll('button')
+ buttons.forEach(b=>b.disabled=true)
+ try{
+  await api({action,handle:p.username,key:p.key,request:p.record?.id,s})
+  if(button.isConnected&&box.open)peerInbox(msg)
+  peerBadge()
+ }catch(err){
+  buttons.forEach(b=>b.disabled=false)
+  if(button.isConnected)alert(err.message)
+ }
+}
+async function peerInbox(msg=''){
+ modal('Değerlendirme istekleri','<div id="peerList" aria-live="polite">Yükleniyor…</div><div class="peerNav"><button onclick="findPeer()">Oyuncu ara</button><button onclick="peerInbox()">Yenile</button></div>')
+ const root=$('peerList')
+ try{
+  const {incoming,sent}=await api({action:'peerList'})
+  if(root!==$('peerList'))return
+  root.innerHTML=(msg?'<p class="peerSuccess">'+esc(msg)+'</p>':'')+'<p>Kabul edersen bu oyuncu sana bir kez puan verebilir. Oy gönderilene kadar izni geri çekebilirsin. Onay tek yönlüdür.</p>'
+  for(const [rows,inbox] of [[incoming,true],[sent,false]]){
+   root.insertAdjacentHTML('beforeend','<h3>'+(inbox?'Gelen':'Gönderilen')+' · '+rows.length+'</h3>')
+   if(!rows.length)root.insertAdjacentHTML('beforeend','<p>'+(inbox?'Gelen isteğin yok.':'Bekleyen isteğin yok.')+'</p>')
+   for(const p of rows){
+    const ready=p.record.status==='accepted',item=document.createElement('article')
+    item.className='peerItem'
+    item.innerHTML=peerLabel(p)+'<small>'+(ready?'Onaylandı':inbox?'Seni değerlendirmek istiyor.':'Onay bekleniyor')+'</small>'
+    const bar=document.createElement('div');bar.className='peerNav'
+    function add(label,fn,green=false){
+     const btn=document.createElement('button')
+     btn.textContent=label;btn.onclick=()=>fn(btn);if(green)btn.className='green';bar.append(btn)
+    }
+    if(inbox){
+     if(!ready)add('Kabul et',b=>peerChange(b,'peerAccept',p,'İsteği kabul ettin.'),true)
+     add(ready?'İzni geri çek':'Reddet',b=>peerChange(b,'peerDecline',p,'İzin kapalı. Bu oyuncu 7 gün boyunca tekrar istek gönderemez.'))
+    }else if(ready)add('Oy ver',()=>votePeer(p),true)
+    if(bar.children.length)item.append(bar)
+    root.append(item)
+   }
+  }
+ }catch(err){root.textContent=err.message}
+}
+function votePeer(p){
+ modal('Arkadaşını değerlendir',peerLabel(p)+'<p>Bu oy kariyer rating’ine katılır. Gönderdikten sonra değiştiremezsin.</p>'+statHelp()+'<form id="friendReview"><div class="sliders">'+keys.map((k,j)=>'<label for="a'+j+'"><span>'+k+'</span><input type="range" min="1" max="99" id="a'+j+'" value="70"><output id="v'+j+'"></output></label>').join('')+'</div><button class="wide green actions">Oyumu gönder</button><button class="wide plain" type="button" onclick="peerInbox()">Vazgeç</button></form>')
+ bindStats()
+ $('friendReview').onsubmit=e=>{
+  e.preventDefault()
+  const s=keys.map((_,j)=>Number(val('a'+j)))
+  if(confirm('@'+p.username+' için bu puanlar kalıcı olarak gönderilsin mi?\n'+keys.map((k,i)=>k+' '+s[i]).join(' · ')))peerChange(e.currentTarget.querySelector('button'),'peerVote',p,'Oyun kaydedildi.')
+ }
+}
+function bindStats(){
+ keys.forEach((_,j)=>{let el=$('a'+j);el.oninput=()=>{$('v'+j).textContent=el.value;el.style.setProperty('--fill',(el.value-1)*100/98+'%')};el.oninput()})
+}
 function review(i){
  const p=player(i),s=p.mine||p.s||Array(6).fill(70)
- modal(esc(p.name)+' · Oy ver','<p>Bu maçtaki performansı 1–99 arasında değerlendir. İlk değerler varsa kariyer ortalamasıdır. Tekrar oy verirsen önceki tercihin güncellenir.</p><form id="review"><div class="sliders">'+keys.map((k,j)=>'<label for="a'+j+'"><span>'+k+'</span><input type="range" min="1" max="99" step="1" id="a'+j+'" value="'+s[j]+'"><output id="v'+j+'"></output></label>').join('')+'</div><button class="wide green actions">'+(p.mine?'Oyumu güncelle':'Oyumu gönder')+'</button></form>')
- keys.forEach((_,j)=>{let el=$('a'+j);el.oninput=()=>{$('v'+j).textContent=el.value;el.style.setProperty('--fill',(el.value-1)*100/98+'%')};el.oninput()})
+ modal(esc(p.name)+' · Oy ver','<p>Bu maçtaki performansı 1–99 arasında değerlendir. İlk değerler varsa kariyer ortalamasıdır. Tekrar oy verirsen önceki tercihin güncellenir.</p>'+statHelp()+'<form id="review"><div class="sliders">'+keys.map((k,j)=>'<label for="a'+j+'"><span>'+k+'</span><input type="range" min="1" max="99" step="1" id="a'+j+'" value="'+s[j]+'"><output id="v'+j+'"></output></label>').join('')+'</div><button class="wide green actions">'+(p.mine?'Oyumu güncelle':'Oyumu gönder')+'</button></form>')
+ bindStats()
  $('review').onsubmit=e=>{e.preventDefault();send('review',{target:i,s:keys.map((_,j)=>Number(val('a'+j)))},()=>card(i))}
 }
 function cardActions(i,tier){
@@ -1242,5 +1357,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 boot()
 function pollProfiles(){if(!document.hidden&&(state.ps||box.open))sync()}
 setInterval(pollProfiles,7000)
+setInterval(peerBadge,30000)
+document.addEventListener('visibilitychange',peerBadge)
 document.addEventListener('visibilitychange',pollProfiles)
 </script></html>
