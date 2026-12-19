@@ -1,10 +1,10 @@
-[![KadroX • Kadronu kur. Sahaya çık.](docs/images/hero.svg)](https://jesselikesosa.github.io/mac-gunu/)
+[![KadroX • Kadronu kur. Sahaya çık.](docs/images/hero.svg)](https://jesselikesosa.github.io/KadroX/)
 
 # KadroX
 
 Halı saha grubun için maç oluştur, davet bağlantısını paylaş ve iki takımı sahada düzenle. Maçtan sonra herkes kendi hesabından oy versin. Farklı gruplarla oynasan da rating’in, kartın ve MVP başarıların aynı profilde biriksin.
 
-**[KadroX’u aç ↗](https://jesselikesosa.github.io/mac-gunu/)** · [Maç kurma](#mac-kurma) · [Oylama](#oylama) · [Kartlar](#kartlar) · [Kariyer](#kariyer) · [Revizyonlar](#revizyonlar)
+**[KadroX’u aç ↗](https://jesselikesosa.github.io/KadroX/)** · [Maç kurma](#mac-kurma) · [Oylama](#oylama) · [Kartlar](#kartlar) · [Kariyer](#kariyer) · [Revizyonlar](#revizyonlar)
 
 > **Web beta** · Telefon ve bilgisayar tarayıcısından kullanabilirsin. Aşağıdaki görseller uygulamanın tasarımı ve kart şablonlarıyla hazırlanmış temsili örneklerdir. Oyuncu adları ve puanlar örnektir.
 
@@ -94,18 +94,18 @@ En yeni değişiklikler üstte yer alır. Kayıt bağlantıları ilgili kod değ
 
 | Tarih (UTC) | Değişiklik | Kayıt |
 | --- | --- | --- |
-| 19 Aralık 2026 | Oyuncu arama, tek yönlü onay, maç dışı puanlama ve stat rehberi eklendi. | [`0baed75`](https://github.com/jesselikesosa/mac-gunu/commit/0baed75eac72c7c1a6794d377f333c2cbc92870e) |
-| 19 Aralık 2026 | 90 ve üzeri rating için Ejderha kartı ve cihazda portre işleme eklendi. | [`c70a2ff`](https://github.com/jesselikesosa/mac-gunu/commit/c70a2ff079649e5dadeaedaf16bf6965761f15a2) |
-| 19 Aralık 2026 | Bronz, Gümüş ve Altın kartlara ayrı görseller geldi. Açık profillerin oylarla güncellenmesi sağlandı. | [`84d4e92`](https://github.com/jesselikesosa/mac-gunu/commit/84d4e92a5cc44d809d54b99f9e46fc49b0188344) |
-| 19 Aralık 2026 | ST etiketi Santrafor olarak düzeltildi. Karşılama ekranından örnek maç kaldırıldı. | [`2002b68`](https://github.com/jesselikesosa/mac-gunu/commit/2002b6846a767f166251b114e68106790dc7c78a) |
-| 19 Aralık 2026 | Profilde mevki seçimi ve Maçlarım ekranında bağlantıyla katılma eklendi. Eski giriş seçenekleri kaldırıldı. | [`4641a5f`](https://github.com/jesselikesosa/mac-gunu/commit/4641a5ff289da2fd76feaacc051e888ae788c031) |
-| 19 Aralık 2026 | Masaüstü düzeni, e-postayla giriş ve kullanıcı adı hatırlatma eklendi. | [`3e20aaa`](https://github.com/jesselikesosa/mac-gunu/commit/3e20aaac6655ff18818345ef3b6cacd1341a00d0) |
-| 19 Aralık 2026 | E-posta doğrulaması, mevcut hesaba e-posta bağlama ve tek kullanımlık kodla şifre yenileme eklendi. | [`2bdb1a9`](https://github.com/jesselikesosa/mac-gunu/commit/2bdb1a9e007b0851be9f6f33410275f2d6c6612c) |
-| 19 Aralık 2026 | Maç Günü adı KadroX olarak değişti. Mevcut davet bağlantıları korundu. | [`658317c`](https://github.com/jesselikesosa/mac-gunu/commit/658317c4b1b819e2b733f83842c286be1a643eeb) |
-| 18 Aralık 2026 | Ortak hesaplar, cihazlar arası profil ve maç davetleri eklendi. Yeni sayfa açılışında giriş zorunlu oldu. | [`40be210`](https://github.com/jesselikesosa/mac-gunu/commit/40be210ad0d0f9d2178bc12366e267a3a7ab20b6) · [`81b3ebf`](https://github.com/jesselikesosa/mac-gunu/commit/81b3ebf650bce42ccf8192d29427c567e886f8ba) |
-| 18 Aralık 2026 | Mobil demo yayımlandı. Kadrodan Maçlarım ekranına dönüş eklendi. | [`dd4119f`](https://github.com/jesselikesosa/mac-gunu/commit/dd4119f00efde42e11d216ca1ab06ea8bd2f56e3) · [`2ec85a0`](https://github.com/jesselikesosa/mac-gunu/commit/2ec85a0986a2fa528c11c2e80a12c1b42cd59c36) |
+| 19 Aralık 2026 | Oyuncu arama, tek yönlü onay, maç dışı puanlama ve stat rehberi eklendi. | [`0baed75`](https://github.com/jesselikesosa/KadroX/commit/0baed75eac72c7c1a6794d377f333c2cbc92870e) |
+| 19 Aralık 2026 | 90 ve üzeri rating için Ejderha kartı ve cihazda portre işleme eklendi. | [`c70a2ff`](https://github.com/jesselikesosa/KadroX/commit/c70a2ff079649e5dadeaedaf16bf6965761f15a2) |
+| 19 Aralık 2026 | Bronz, Gümüş ve Altın kartlara ayrı görseller geldi. Açık profillerin oylarla güncellenmesi sağlandı. | [`84d4e92`](https://github.com/jesselikesosa/KadroX/commit/84d4e92a5cc44d809d54b99f9e46fc49b0188344) |
+| 19 Aralık 2026 | ST etiketi Santrafor olarak düzeltildi. Karşılama ekranından örnek maç kaldırıldı. | [`2002b68`](https://github.com/jesselikesosa/KadroX/commit/2002b6846a767f166251b114e68106790dc7c78a) |
+| 19 Aralık 2026 | Profilde mevki seçimi ve Maçlarım ekranında bağlantıyla katılma eklendi. Eski giriş seçenekleri kaldırıldı. | [`4641a5f`](https://github.com/jesselikesosa/KadroX/commit/4641a5ff289da2fd76feaacc051e888ae788c031) |
+| 19 Aralık 2026 | Masaüstü düzeni, e-postayla giriş ve kullanıcı adı hatırlatma eklendi. | [`3e20aaa`](https://github.com/jesselikesosa/KadroX/commit/3e20aaac6655ff18818345ef3b6cacd1341a00d0) |
+| 19 Aralık 2026 | E-posta doğrulaması, mevcut hesaba e-posta bağlama ve tek kullanımlık kodla şifre yenileme eklendi. | [`2bdb1a9`](https://github.com/jesselikesosa/KadroX/commit/2bdb1a9e007b0851be9f6f33410275f2d6c6612c) |
+| 19 Aralık 2026 | Maç Günü adı KadroX olarak değişti. Mevcut davet bağlantıları korundu. | [`658317c`](https://github.com/jesselikesosa/KadroX/commit/658317c4b1b819e2b733f83842c286be1a643eeb) |
+| 18 Aralık 2026 | Ortak hesaplar, cihazlar arası profil ve maç davetleri eklendi. Yeni sayfa açılışında giriş zorunlu oldu. | [`40be210`](https://github.com/jesselikesosa/KadroX/commit/40be210ad0d0f9d2178bc12366e267a3a7ab20b6) · [`81b3ebf`](https://github.com/jesselikesosa/KadroX/commit/81b3ebf650bce42ccf8192d29427c567e886f8ba) |
+| 18 Aralık 2026 | Mobil demo yayımlandı. Kadrodan Maçlarım ekranına dönüş eklendi. | [`dd4119f`](https://github.com/jesselikesosa/KadroX/commit/dd4119f00efde42e11d216ca1ab06ea8bd2f56e3) · [`2ec85a0`](https://github.com/jesselikesosa/KadroX/commit/2ec85a0986a2fa528c11c2e80a12c1b42cd59c36) |
 
-[Değişiklik geçmişinin tamamı](https://github.com/jesselikesosa/mac-gunu/commits/main/)
+[Değişiklik geçmişinin tamamı](https://github.com/jesselikesosa/KadroX/commits/main/)
 
 ## 06 · Teknik yapı ve test durumu
 
@@ -124,4 +124,4 @@ Bu depo web istemcisini içerir. Hesap ve maç işlemleri çalışan sunucuya ba
 
 ---
 
-**[KadroX’u aç ve ilk maçını oluştur →](https://jesselikesosa.github.io/mac-gunu/)**
+**[KadroX’u aç ve ilk maçını oluştur →](https://jesselikesosa.github.io/KadroX/)**

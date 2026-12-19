@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KadroX | Halı saha kadrosu ve oyuncu kartları</title>
 <meta name="description" content="Halı saha kadronu oluştur, oyuncu kartlarını incele ve maçın yıldızını seç.">
-<link rel="canonical" href="https://jesselikesosa.github.io/mac-gunu/">
+<link rel="canonical" href="https://jesselikesosa.github.io/KadroX/">
 <meta name="theme-color" content="#0d151c">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b1015;color:#f6f8fc;font:16px Arial,sans-serif;--lime:#baff49;--panel:#141b23;--border:#28323c;--gray:#aab6c3}header{border-bottom:1px solid var(--border)}header>div,main{max-width:1280px;width:92%;margin:auto}header>div,.row,button,.team,.line{display:flex;align-items:center;gap:10px}header>div,.row,.team{justify-content:space-between}header>div{height:76px}.logo{font:bold italic 26px Arial;letter-spacing:-1.4px}.logo span{color:var(--lime)}svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.logo svg{width:37px;height:37px;transform:skew(-9deg);color:var(--lime)}
@@ -977,7 +977,7 @@ function inviteId(value){
  if(!/^#?[0-9a-f]{32}$/i.test(key)){
   let url
   try{url=new URL(key)}catch{return ''}
-  if(url.origin!==location.origin||url.username||url.password||url.pathname.replace(/\/$/,'')!==location.pathname.replace(/\/$/,''))return ''
+  if(url.origin!==location.origin||url.username||url.password||![location.pathname.replace(/\/$/,''),'/mac-gunu'].includes(url.pathname.replace(/\/$/,'')))return ''
   key=url.hash
  }
  return /^#?[0-9a-f]{32}$/i.test(key)?key.replace(/^#/,'').toLowerCase():''
